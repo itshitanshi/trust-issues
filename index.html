@@ -102,6 +102,166 @@
         transform: rotate(25deg);
         opacity: 0.75;
       }
+      /* ---------- Menu design ---------- */
+      .screen {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        border-radius: 0;
+        justify-content: safe center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 35%, #3a3263f7, #14111ffa);
+        animation: enter 0.2s ease-out;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: scale(0.97);
+        }
+      }
+      h1 {
+        letter-spacing: 3px;
+        line-height: 1;
+        text-shadow: 3px 3px 0 #b0435f;
+      }
+      h1.logo {
+        font-size: clamp(34px, 9vw, 68px);
+        animation: glitch 3.5s infinite steps(1);
+      }
+      @keyframes glitch {
+        0%,
+        92%,
+        100% {
+          transform: none;
+          text-shadow: 3px 3px 0 #b0435f;
+        }
+        93% {
+          transform: translateX(-4px);
+          text-shadow: 6px 0 0 #4ad9ff;
+        }
+        96% {
+          transform: translateX(4px) skewX(8deg);
+          text-shadow: -6px 0 0 #ff5c6c;
+        }
+      }
+      .dim {
+        color: #b9b2d8;
+        font-size: 14px;
+      }
+      button {
+        box-shadow: 0 4px 0 #0007;
+        transition:
+          transform 0.08s,
+          filter 0.08s;
+      }
+      button:hover:not(:disabled) {
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #0007;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      button.quiet {
+        background: #ffffff14;
+        color: var(--ink);
+      }
+      button.big {
+        min-width: 220px;
+        font-size: 20px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+      }
+      kbd {
+        border: 1px solid #8a7bd1;
+        border-bottom-width: 3px;
+        border-radius: 5px;
+        padding: 1px 7px;
+        font: inherit;
+      }
+      #levels {
+        max-width: 330px;
+      }
+      #levels button {
+        width: 48px;
+        height: 40px;
+        padding: 0;
+        background: #8a7bd1;
+      }
+      #levels button:disabled {
+        background: #ffffff0f;
+        color: #7d759f;
+        box-shadow: none;
+        cursor: default;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(88px, 150px));
+        gap: 8px;
+      }
+      .stat {
+        background: #ffffff12;
+        border-radius: 10px;
+        padding: 8px;
+        font-size: 13px;
+      }
+      .stat b {
+        display: block;
+        font-size: 22px;
+        color: var(--hot);
+      }
+      .loading {
+        width: 220px;
+        height: 8px;
+        border-radius: 9px;
+        background: var(--hot);
+        transform-origin: left;
+        animation: load 2.2s linear;
+      }
+      @keyframes load {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      #key {
+        box-shadow: none;
+      }
+      @media (max-height: 430px) {
+        .screen {
+          gap: 7px;
+        }
+        h1,
+        h1.logo {
+          font-size: 30px;
+        }
+        .dim {
+          font-size: 12px;
+        }
+        #levels button {
+          height: 34px;
+        }
+        .stat {
+          padding: 4px;
+        }
+        .stat b {
+          font-size: 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
       /* ---------- On-screen buttons ---------- */
       #pad {
         display: flex;
@@ -140,11 +300,6 @@
         display: none;
       }
       .touch .screen {
-        position: fixed;
-        inset: 0;
-        border-radius: 0;
-        z-index: 10;
-        justify-content: safe center;
         touch-action: pan-y;
         padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
           max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -236,29 +391,43 @@
     <div id="stage">
       <canvas id="c" width="800" height="450" aria-label="Game area"></canvas>
       <div class="screen" id="title">
-        <h1>TRUST ISSUES</h1>
-        <p>Reach the door. Five levels.*<br />Something in each one is lying to you.</p>
-        <button id="start">Start</button>
-        <div id="levels"></div>
+        <div>
+          <h1 class="logo">TRUST ISSUES</h1>
+          <p>Reach the door. Five levels.*</p>
+          <p class="dim">Something in each one is lying to you.</p>
+        </div>
+        <button id="start" class="big">▶ Play</button>
+        <p class="dim" id="howto">
+          <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Space</kbd> jump, again in mid-air ·
+          <kbd>P</kbd> pause
+        </p>
+        <div class="row" id="levels" aria-label="Levels"></div>
+        <button class="quiet sound">Sound: on</button>
       </div>
       <div class="screen" id="pause" hidden>
         <h1>PAUSED</h1>
-        <p>Take a break. You've earned it. Probably.</p>
-        <button id="resume">Resume</button>
-        <button id="restart">Restart level</button>
-        <button id="sound">Sound: on</button>
+        <p class="dim" id="where"></p>
+        <button id="resume" class="big">Resume</button>
+        <div class="row">
+          <button id="restart" class="quiet">Restart level</button>
+          <button id="menu" class="quiet">Main menu</button>
+          <button id="sound" class="quiet sound">Sound: on</button>
+        </div>
         <button id="key" hidden aria-label="A small key">🔑</button>
       </div>
       <div class="screen" id="fake" hidden>
         <h1>YOU WIN</h1>
         <p id="fakemsg"></p>
-        <button id="carryon" hidden>Carry on</button>
+        <div class="loading" id="loading"></div>
+        <button id="carryon" class="big" hidden>Carry on</button>
       </div>
       <div class="screen" id="end" hidden>
-        <h1>FOR REAL NOW</h1>
-        <p id="score"></p>
-        <p>*There were ten. We lied.</p>
-        <button id="again">Back to title</button>
+        <div>
+          <h1>FOR REAL NOW</h1>
+          <p class="dim">*There were ten. We lied.</p>
+        </div>
+        <div class="stats" id="score"></div>
+        <button id="again" class="big">Back to menu</button>
       </div>
     </div>
     <div class="screen" id="rotate">
@@ -502,7 +671,13 @@
 
       // ---------- Loading, dying and winning ----------
 
+      const levelCount = (n) => (n < 5 ? 5 : n < 9 ? 9 : 10); // the level counter lies
+      let introT = 0,
+        landT = 0,
+        clockT = 0;
+
       function load(n) {
+        if (n !== lv) introT = 1.5;
         lv = n;
         L = LEVELS[n];
         p = { x: L.start || 40, y: FLOOR - 34, w: 26, h: 34, vx: 0, vy: 0, on: true, air: true };
@@ -544,6 +719,7 @@
         if (lv === 8) {
           // The fake ending.
           mode = 'fake';
+          $('loading').hidden = false;
           $('fake').hidden = false;
           $('fakemsg').textContent = 'Thanks for playing!';
           $('carryon').hidden = true;
@@ -551,6 +727,7 @@
           setTimeout(() => {
             $('fakemsg').textContent = '...you believed that?';
             $('carryon').hidden = false;
+            $('loading').hidden = true;
             beep(90, 0.4);
           }, 2200);
           return;
@@ -572,9 +749,14 @@
             best = secs;
             save({ best });
           }
-          $('score').textContent =
-            `${deaths} falls, ${secs} seconds. Rank: ${rank}.` +
-            (best ? ` Best full run: ${best}s.` : '');
+          const stats = [
+            ['Falls', deaths],
+            ['Time', secs + 's'],
+            ['Best run', best ? best + 's' : '-'],
+          ];
+          $('score').innerHTML =
+            stats.map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join('') +
+            `<p style="grid-column: 1 / -1">Rank: <b>${rank}</b></p>`;
           return;
         }
         levelDeaths = 0;
@@ -601,6 +783,8 @@
       function update(dt) {
         if (mode !== 'play' || covered()) return;
         time += dt;
+        introT -= dt;
+        landT -= dt;
         t += dt;
         msgT -= dt;
         p.vx = (keys.right - keys.left) * SPEED * (swapped ? -1 : 1);
@@ -624,6 +808,16 @@
         if (queued && (p.on || p.air)) {
           if (!p.on) p.air = false;
           p.vy = -JUMP;
+          if (!calm)
+            for (let i = 0; i < 6; i++)
+              bits.push({
+                x: p.x + 4 + i * 3,
+                y: p.y + p.h,
+                vx: (i - 2.5) * 40,
+                vy: -60,
+                t: 0.22,
+                c: '#c4b8ff',
+              });
           p.on = false;
           beep(p.air ? 440 : 620);
         }
@@ -659,6 +853,7 @@
         for (const s of solids) if (s.gone) s.y += 500 * dt;
         if (!p.on) airTime += dt;
         else {
+          if (airTime > 0.2) landT = 0.12;
           if (L.swap && airTime > 0.25) {
             swapped = !swapped;
             say(swapped ? 'Left is right now.' : 'Left is left again. Probably.');
@@ -758,7 +953,20 @@
         ctx.save();
         rect(0, 0, 800, 450, '#2b2647');
         if (shake > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
-        for (let i = 0; i < 40; i++) rect((i * 137) % 800, (i * 89) % 300, 3, 3, '#4a4370');
+        const sky = ctx.createLinearGradient(0, 0, 0, 450);
+        sky.addColorStop(0, '#1f1b38');
+        sky.addColorStop(1, '#3d3466');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 800, 450);
+        clockT = calm ? 0 : performance.now() / 1000;
+        for (let i = 0; i < 40; i++) {
+          const size = 2 + (i % 2);
+          ctx.globalAlpha = 0.35 + 0.25 * Math.sin(clockT * 2 + i);
+          rect((i * 137 + clockT * size * 3) % 800, (i * 89) % 300, size, size, '#c4b8ff');
+        }
+        ctx.globalAlpha = 0.45;
+        for (let x = 0; x < 800; x += 90) rect(x, 300 + ((x * 7) % 50), 70, 150, '#342c5a');
+        ctx.globalAlpha = 1;
         for (const s of solids) {
           if (s.hidden && reveal <= 0) continue;
           ctx.globalAlpha = s.hidden ? Math.min(1, reveal) * 0.45 : 1;
@@ -798,6 +1006,9 @@
             text(it.type === 'red' ? 'DO NOT PRESS' : 'OPEN DOOR', it.x + 12, it.y - 8, 14);
           }
         }
+        ctx.globalAlpha = 0.12 + 0.05 * Math.sin(clockT * 3);
+        rect(door - 8, FLOOR - 64, 52, 64, '#ffcf4a');
+        ctx.globalAlpha = 1;
         rect(door, FLOOR - 56, 36, 56, '#ffcf4a');
         rect(door + 4, FLOOR - 52, 28, 52, '#6b4a1f');
         rect(door + 24, FLOOR - 28, 5, 5, '#ffcf4a');
@@ -809,29 +1020,38 @@
 
         const colour = !L.health || hp >= 3 ? '#5cf0b0' : hp === 2 ? '#ffd84a' : '#ff5c6c';
         for (const x of L.twin ? [p.x, 800 - p.w - p.x] : [p.x]) {
-          rect(x, p.y, p.w, p.h, colour);
+          const squash = landT > 0 ? 4 : !p.on && !calm ? -2 : 0;
+          rect(x - squash / 2, p.y + squash, p.w + squash, p.h - squash, colour);
           const eye = swapped ? '#ff6a00' : '#1d1a2f';
           rect(x + 5, p.y + 8, 5, 7, eye);
           rect(x + 16, p.y + 8, 5, 7, eye);
         }
-        for (const b of bits) rect(b.x, b.y, 6, 6, '#ffcf4a');
+        for (const b of bits) rect(b.x, b.y, 6, 6, b.c || '#ffcf4a');
 
-        text(
-          `Level ${lv + 1}/${lv < 5 ? 5 : lv < 9 ? 9 : 10}: ${L.name}`,
-          16,
-          28,
-          18,
-          '#ffcf4a',
-          'left',
-        );
+        const total = levelCount(lv);
+        text(`LEVEL ${lv + 1}/${total}  ${L.name}`, 16, 28, 18, '#ffcf4a', 'left');
+        for (let i = 0; i < total; i++)
+          rect(16 + i * 18, 36, 14, 6, i < lv ? '#5cf0b0' : i === lv ? '#ffcf4a' : '#ffffff30');
         text(`Falls: ${deaths}`, 784, 28, 16, '#f6f1e1', 'right');
         if (L.health) {
-          rect(16, 40, 160, 16, '#111');
-          rect(18, 42, 156, 12, '#5cf0b0');
-          text(`HEALTH ${100 + hit.size * 20}%`, 186, 54, 14, '#f6f1e1', 'left');
+          rect(16, 50, 160, 16, '#111');
+          rect(18, 52, 156, 12, '#5cf0b0');
+          text(`HEALTH ${100 + hit.size * 20}%`, 186, 64, 14, '#f6f1e1', 'left');
         }
-        if (hasKey) text('🔑 got it', 16, 54, 16, '#ffcf4a', 'left');
-        if (msgT > 0) text(msg, 400, 90, 18);
+        if (hasKey) text('🔑 got it', 16, 64, 16, '#ffcf4a', 'left');
+        if (msgT > 0) {
+          ctx.font = 'bold 18px ui-monospace,Menlo,Consolas,monospace';
+          const width = ctx.measureText(msg).width + 28;
+          rect((800 - width) / 2, 70, width, 30, '#14111fdd');
+          text(msg, 400, 91, 18);
+        }
+        if (introT > 0 && mode === 'play') {
+          ctx.globalAlpha = Math.min(1, introT * 2);
+          rect(0, 140, 800, 70, '#14111fcc');
+          text(`LEVEL ${lv + 1}`, 400, 166, 16, '#b9b2d8');
+          text(L.name, 400, 196, 28, '#ffcf4a');
+          ctx.globalAlpha = 1;
+        }
         if (popupT > 0 && mode === 'play') {
           rect(530, 40, 256, 30, '#f6f1e1');
           text(popup, 658, 60, 13, '#1d1a2f');
@@ -848,6 +1068,7 @@
       function setPause(on) {
         if (mode !== (on ? 'play' : 'pause')) return;
         mode = on ? 'pause' : 'play';
+        if (on) $('where').textContent = `${L.name} · ${deaths} falls so far`;
         $('pause').hidden = !on;
         keys.left = keys.right = false;
         queued = false;
@@ -857,37 +1078,50 @@
         time = 0;
         fromSelect = n > 0;
         load(n);
+        introT = 1.5;
         mode = 'play';
         $('title').hidden = $('end').hidden = $('fake').hidden = true;
         say(n ? 'Back for more?' : 'Signs are here to help.');
       }
-      // Levels you have reached can be replayed from the title screen.
+      // Levels you have reached can be replayed. The grid lies about how many there are.
       function levelButtons() {
+        const reached = saved().reached || 0;
+        const total = levelCount(reached);
         $('levels').replaceChildren(
-          ...LEVELS.slice(1, (saved().reached || 0) + 1).map((_, i) => {
+          ...LEVELS.slice(0, total).map((level, i) => {
             const b = document.createElement('button');
-            b.textContent = i + 2;
-            b.setAttribute('aria-label', `Start at level ${i + 2}`);
-            b.onclick = () => start(i + 1);
+            const open = i <= reached;
+            b.textContent = open ? i + 1 : '?';
+            b.disabled = !open;
+            b.title = open ? level.name : 'Locked';
+            b.setAttribute('aria-label', open ? `Level ${i + 1}: ${level.name}` : 'Locked level');
+            b.onclick = () => start(i);
             return b;
           }),
         );
       }
+      function showSound() {
+        for (const b of document.querySelectorAll('.sound'))
+          b.textContent = muted ? 'Sound: off' : 'Sound: on';
+      }
       function toggleSound() {
         muted = !muted;
-        $('sound').textContent = muted ? 'Sound: off' : 'Sound: on';
+        save({ muted });
+        showSound();
+      }
+      function toMenu() {
+        mode = 'title';
+        for (const id of ['pause', 'end', 'fake']) $(id).hidden = true;
+        $('title').hidden = false;
+        keys.left = keys.right = queued = false;
+        levelButtons();
       }
 
       $('start').onclick = () => {
         goBig();
         start();
       };
-      $('again').onclick = () => {
-        $('end').hidden = true;
-        $('title').hidden = false;
-        mode = 'title';
-        levelButtons();
-      };
+      $('again').onclick = $('menu').onclick = toMenu;
       $('carryon').onclick = () => {
         $('fake').hidden = true;
         mode = 'play';
@@ -895,8 +1129,11 @@
         load(9);
         say('One more. Honest.');
       };
-      $('sound').onclick = toggleSound;
+      for (const b of document.querySelectorAll('.sound')) b.onclick = toggleSound;
+      muted = !!saved().muted;
+      showSound();
       levelButtons();
+      if (touch) $('howto').textContent = 'Arrows to move · JUMP again in mid-air to double jump';
       $('resume').onclick = () => setPause(false);
       $('restart').onclick = () => {
         setPause(false);
@@ -923,6 +1160,7 @@
         KeyW: 'jump',
       };
       addEventListener('keydown', (e) => {
+        if (e.code === 'Enter' && mode === 'title' && e.target.tagName !== 'BUTTON') return start();
         const k = map[e.code];
         if (mode === 'play' && k) {
           e.preventDefault();
